@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Review #{{ review.id }} — AI PR Review Coach{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-sm text-slate-400">Review #{{ review.id }}</p>
+      <h1 class="text-2xl font-bold text-white">
+        {% if review.pr_title %}{{ review.pr_title }}{% else %}Code Review{% endif %}
+      </h1>
+      <p class="mt-1 text-sm text-slate-400">
+        Source: {{ review.source_reference }}
+        · {{ review.created_at.strftime('%Y-%m-%d %H:%M') }}
+      </p>
+    </div>
+    <a href="/history" class="text-sm text-indigo-400 hover:text-indigo-300">View history</a>
+  </div>
+
+  <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+    <h2 class="mb-3 text-lg font-semibold text-white">Summary</h2>
+    <p class="leading-relaxed text-slate-300">{{ review.summary }}</p>
+  </div>
+
+  <div class="space-y-4">
+    <h2 class="text-lg font-semibold text-white">
+      Issues ({{ review.issues|length }})
+    </h2>
+
+    {% if issues_by_file %}
+      {% for file_path, issues in issues_by_file.items() %}
+      <div class="rounded-xl border border-slate-800 bg-slate-900">
+        <div class="border-b border-slate-800 px-4 py-3">
+          <h3 class="font-mono text-sm text-indigo-300">{{ file_path }}</h3>
+        </div>
+        <div class="divide-y divide-slate-800">
+          {% for issue in issues %}
+          <div class="px-4 py-4">
+            <div class="mb-2 flex flex-wrap items-center gap-2">
+              <span class="badge badge-{{ issue.severity }}">{{ issue.severity }}</span>
+              <span class="badge badge-category">{{ issue.category }}</span>
+              {% if issue.line_number %}
+              <span class="text-xs text-slate-500">Line {{ issue.line_number }}</span>
+              {% endif %}
+            </div>
+            <p class="text-slate-200">{{ issue.issue }}</p>
+            <p class="mt-2 text-sm text-slate-400">
+              <span class="font-medium text-slate-300">Suggestion:</span>
+              {{ issue.suggestion }}
+            </p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="rounded-xl border border-emerald-900/50 bg-emerald-950/30 px-4 py-6 text-emerald-200">
+        No issues found. The diff looks good!
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

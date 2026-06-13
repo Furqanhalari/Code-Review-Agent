@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}History — AI PR Review Coach{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-white">Review History</h1>
+      <p class="mt-2 text-slate-400">Previously generated reviews saved in SQLite.</p>
+    </div>
+    <a
+      href="/"
+      class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+    >
+      New Review
+    </a>
+  </div>
+
+  {% if reviews %}
+  <div class="space-y-3">
+    {% for review in reviews %}
+    <a
+      href="/reviews/{{ review.id }}"
+      class="block rounded-xl border border-slate-800 bg-slate-900 p-4 transition hover:border-indigo-700"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-medium text-white">
+          {% if review.pr_title %}{{ review.pr_title }}{% else %}Review #{{ review.id }}{% endif %}
+        </h2>
+        <span class="text-xs text-slate-500">{{ review.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+      </div>
+      <p class="mt-1 truncate text-sm text-slate-400">{{ review.summary }}</p>
+      <p class="mt-2 text-xs text-slate-500">{{ review.source_reference }}</p>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="rounded-xl border border-slate-800 bg-slate-900 px-4 py-10 text-center text-slate-400">
+    No reviews yet. <a href="/" class="text-indigo-400 hover:text-indigo-300">Create your first review</a>.
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
